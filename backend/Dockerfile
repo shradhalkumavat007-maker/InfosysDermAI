@@ -27,6 +27,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 
 # Copy application source code
 COPY app ./app
+COPY models ./models
 
 # Create persistent storage mount points
 RUN mkdir -p /app/app/data /app/app/data/uploads /app/models

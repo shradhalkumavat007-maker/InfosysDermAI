@@ -10,7 +10,6 @@ __pycache__
 .vscode
 app/data/db.json
 app/data/uploads/
-models/
 dataset/
 train_cnn.py
 evaluate_candidate.py
