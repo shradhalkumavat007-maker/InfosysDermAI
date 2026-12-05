@@ -1,0 +1,17 @@
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+*.log
+.pytest_cache
+.git
+.vscode
+app/data/db.json
+app/data/uploads/
+models/
+dataset/
+train_cnn.py
+evaluate_candidate.py
+test_backend.py

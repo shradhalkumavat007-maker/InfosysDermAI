@@ -1,0 +1,112 @@
+{
+  "dataset": "PAD-UFES-20",
+  "arch": "resnet18",
+  "best_epoch": 11,
+  "best_val_macro_f1": 0.6073,
+  "classes": [
+    "Actinic Keratosis (ACK)",
+    "Basal Cell Carcinoma (BCC)",
+    "Melanocytic Nevus (NEV)",
+    "Melanoma (MEL)",
+    "Seborrheic Keratosis (SEK)",
+    "Squamous Cell Carcinoma (SCC)"
+  ],
+  "test_metrics": {
+    "total_samples": 346,
+    "accuracy": 0.6647,
+    "macro_precision": 0.5985,
+    "macro_recall": 0.5813,
+    "macro_f1": 0.5843,
+    "weighted_f1": 0.6653,
+    "per_class": {
+      "Actinic Keratosis (ACK)": {
+        "support": 110,
+        "precision": 0.7642,
+        "recall": 0.7364,
+        "f1": 0.75
+      },
+      "Basal Cell Carcinoma (BCC)": {
+        "support": 127,
+        "precision": 0.6992,
+        "recall": 0.6772,
+        "f1": 0.688
+      },
+      "Melanocytic Nevus (NEV)": {
+        "support": 37,
+        "precision": 0.6444,
+        "recall": 0.7838,
+        "f1": 0.7073
+      },
+      "Melanoma (MEL)": {
+        "support": 8,
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.4615
+      },
+      "Seborrheic Keratosis (SEK)": {
+        "support": 35,
+        "precision": 0.7222,
+        "recall": 0.7429,
+        "f1": 0.7324
+      },
+      "Squamous Cell Carcinoma (SCC)": {
+        "support": 29,
+        "precision": 0.1613,
+        "recall": 0.1724,
+        "f1": 0.1667
+      }
+    },
+    "confusion_matrix": [
+      [
+        81,
+        17,
+        1,
+        1,
+        2,
+        8
+      ],
+      [
+        15,
+        86,
+        7,
+        1,
+        1,
+        17
+      ],
+      [
+        1,
+        2,
+        29,
+        0,
+        4,
+        1
+      ],
+      [
+        0,
+        3,
+        1,
+        3,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        6,
+        0,
+        26,
+        0
+      ],
+      [
+        7,
+        14,
+        1,
+        0,
+        2,
+        5
+      ]
+    ],
+    "loss": 1.2983
+  },
+  "formatted_report": "Classification Report (Held-Out Test Split):\n--------------------------------------------------------------------------\nClass                            Support     Prec   Recall       F1\n--------------------------------------------------------------------------\nActinic Keratosis (ACK)              110   0.7642   0.7364   0.7500\nBasal Cell Carcinoma (BCC)           127   0.6992   0.6772   0.6880\nMelanocytic Nevus (NEV)               37   0.6444   0.7838   0.7073\nMelanoma (MEL)                         8   0.6000   0.3750   0.4615\nSeborrheic Keratosis (SEK)            35   0.7222   0.7429   0.7324\nSquamous Cell Carcinoma (SCC)         29   0.1613   0.1724   0.1667\n--------------------------------------------------------------------------\nMacro Average                        346   0.5985   0.5813   0.5843\nOverall Test Accuracy: 0.6647 | Weighted F1: 0.6653\n\nConfusion Matrix (Rows = Actual, Cols = Predicted):\n            ACK    BCC    NEV    MEL    SEK    SCC\nACK          81     17      1      1      2      8\nBCC          15     86      7      1      1     17\nNEV           1      2     29      0      4      1\nMEL           0      3      1      3      1      0\nSEK           2      1      6      0     26      0\nSCC           7     14      1      0      2      5"
+}

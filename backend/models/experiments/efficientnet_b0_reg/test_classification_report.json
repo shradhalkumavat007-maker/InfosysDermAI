@@ -1,0 +1,124 @@
+{
+  "evaluation_date": "2026-12-03 20:30:53",
+  "checkpoint_path": "C:\\Users\\win11\\Downloads\\Infosys\\DermAI-main\\backend\\models\\experiments\\efficientnet_b0_reg\\weights.pth",
+  "total_samples": 346,
+  "accuracy": 0.6532,
+  "macro_precision": 0.5684,
+  "macro_recall": 0.5628,
+  "macro_f1": 0.5566,
+  "weighted_f1": 0.6524,
+  "test_loss_weighted_smoothed": 1.1374,
+  "test_loss_unweighted_ce": 0.9105,
+  "per_class": {
+    "Actinic Keratosis (ACK)": {
+      "support": 110,
+      "precision": 0.8095,
+      "recall": 0.7727,
+      "f1": 0.7907,
+      "tp": 85,
+      "fp": 20,
+      "fn": 25,
+      "false_negative_rate": 0.2273
+    },
+    "Basal Cell Carcinoma (BCC)": {
+      "support": 127,
+      "precision": 0.685,
+      "recall": 0.685,
+      "f1": 0.685,
+      "tp": 87,
+      "fp": 40,
+      "fn": 40,
+      "false_negative_rate": 0.315
+    },
+    "Melanocytic Nevus (NEV)": {
+      "support": 37,
+      "precision": 0.5273,
+      "recall": 0.7838,
+      "f1": 0.6304,
+      "tp": 29,
+      "fp": 26,
+      "fn": 8,
+      "false_negative_rate": 0.2162
+    },
+    "Melanoma (MEL)": {
+      "support": 8,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 4,
+      "fp": 4,
+      "fn": 4,
+      "false_negative_rate": 0.5
+    },
+    "Seborrheic Keratosis (SEK)": {
+      "support": 35,
+      "precision": 0.6818,
+      "recall": 0.4286,
+      "f1": 0.5263,
+      "tp": 15,
+      "fp": 7,
+      "fn": 20,
+      "false_negative_rate": 0.5714
+    },
+    "Squamous Cell Carcinoma (SCC)": {
+      "support": 29,
+      "precision": 0.2069,
+      "recall": 0.2069,
+      "f1": 0.2069,
+      "tp": 6,
+      "fp": 23,
+      "fn": 23,
+      "false_negative_rate": 0.7931
+    }
+  },
+  "confusion_matrix": [
+    [
+      85,
+      16,
+      3,
+      0,
+      2,
+      4
+    ],
+    [
+      13,
+      87,
+      8,
+      0,
+      0,
+      19
+    ],
+    [
+      0,
+      4,
+      29,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      2,
+      2,
+      4,
+      0,
+      0
+    ],
+    [
+      2,
+      2,
+      12,
+      4,
+      15,
+      0
+    ],
+    [
+      5,
+      16,
+      1,
+      0,
+      1,
+      6
+    ]
+  ]
+}

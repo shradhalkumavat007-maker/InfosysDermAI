@@ -1,0 +1,14 @@
+{
+  "name": "dermai-root",
+  "version": "1.0.0",
+  "description": "DermAI - Skin Disease Detection Platform",
+  "scripts": {
+    "start": "npm --prefix frontend run dev",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "cmd /c start_backend.bat",
+    "start:all": "cmd /c start_all.bat"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "evaluation_date": "2026-12-03 20:30:53",
+  "dataset": "PAD-UFES-20",
+  "split_file": "dataset\\pad_ufes_20_splits\\test.csv",
+  "checkpoint_path": "C:\\Users\\win11\\Downloads\\Infosys\\DermAI-main\\backend\\models\\experiments\\efficientnet_b0_reg\\weights.pth",
+  "arch": "efficientnet_b0",
+  "best_epoch": 10,
+  "best_val_macro_f1": 0.6442,
+  "preprocess": {
+    "eval_resize": 256,
+    "crop_size": 224
+  },
+  "classes": [
+    "Actinic Keratosis (ACK)",
+    "Basal Cell Carcinoma (BCC)",
+    "Melanocytic Nevus (NEV)",
+    "Melanoma (MEL)",
+    "Seborrheic Keratosis (SEK)",
+    "Squamous Cell Carcinoma (SCC)"
+  ],
+  "test_metrics": {
+    "total_samples": 346,
+    "accuracy": 0.6532,
+    "macro_precision": 0.5684,
+    "macro_recall": 0.5628,
+    "macro_f1": 0.5566,
+    "weighted_f1": 0.6524,
+    "per_class": {
+      "Actinic Keratosis (ACK)": {
+        "support": 110,
+        "precision": 0.8095,
+        "recall": 0.7727,
+        "f1": 0.7907,
+        "tp": 85,
+        "fp": 20,
+        "fn": 25,
+        "false_negative_rate": 0.2273
+      },
+      "Basal Cell Carcinoma (BCC)": {
+        "support": 127,
+        "precision": 0.685,
+        "recall": 0.685,
+        "f1": 0.685,
+        "tp": 87,
+        "fp": 40,
+        "fn": 40,
+        "false_negative_rate": 0.315
+      },
+      "Melanocytic Nevus (NEV)": {
+        "support": 37,
+        "precision": 0.5273,
+        "recall": 0.7838,
+        "f1": 0.6304,
+        "tp": 29,
+        "fp": 26,
+        "fn": 8,
+        "false_negative_rate": 0.2162
+      },
+      "Melanoma (MEL)": {
+        "support": 8,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 4,
+        "fp": 4,
+        "fn": 4,
+        "false_negative_rate": 0.5
+      },
+      "Seborrheic Keratosis (SEK)": {
+        "support": 35,
+        "precision": 0.6818,
+        "recall": 0.4286,
+        "f1": 0.5263,
+        "tp": 15,
+        "fp": 7,
+        "fn": 20,
+        "false_negative_rate": 0.5714
+      },
+      "Squamous Cell Carcinoma (SCC)": {
+        "support": 29,
+        "precision": 0.2069,
+        "recall": 0.2069,
+        "f1": 0.2069,
+        "tp": 6,
+        "fp": 23,
+        "fn": 23,
+        "false_negative_rate": 0.7931
+      }
+    },
+    "confusion_matrix": [
+      [
+        85,
+        16,
+        3,
+        0,
+        2,
+        4
+      ],
+      [
+        13,
+        87,
+        8,
+        0,
+        0,
+        19
+      ],
+      [
+        0,
+        4,
+        29,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        4,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        12,
+        4,
+        15,
+        0
+      ],
+      [
+        5,
+        16,
+        1,
+        0,
+        1,
+        6
+      ]
+    ],
+    "loss": 1.1374,
+    "unweighted_ce_loss": 0.9105
+  },
+  "formatted_report": "Classification Report (Held-Out Test Split (EfficientNet-B0-Reg)):\n--------------------------------------------------------------------------\nClass                            Support     Prec   Recall       F1\n--------------------------------------------------------------------------\nActinic Keratosis (ACK)              110   0.8095   0.7727   0.7907\nBasal Cell Carcinoma (BCC)           127   0.6850   0.6850   0.6850\nMelanocytic Nevus (NEV)               37   0.5273   0.7838   0.6304\nMelanoma (MEL)                         8   0.5000   0.5000   0.5000\nSeborrheic Keratosis (SEK)            35   0.6818   0.4286   0.5263\nSquamous Cell Carcinoma (SCC)         29   0.2069   0.2069   0.2069\n--------------------------------------------------------------------------\nMacro Average                        346   0.5684   0.5628   0.5566\nOverall Test Accuracy: 0.6532 | Weighted F1: 0.6524\n\nConfusion Matrix (Rows = Actual, Cols = Predicted):\n            ACK    BCC    NEV    MEL    SEK    SCC\nACK          85     16      3      0      2      4\nBCC          13     87      8      0      0     19\nNEV           0      4     29      0      4      0\nMEL           0      2      2      4      0      0\nSEK           2      2     12      4     15      0\nSCC           5     16      1      0      1      6"
+}

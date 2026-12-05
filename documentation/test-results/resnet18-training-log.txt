@@ -1,0 +1,76 @@
+====================================================================
+DERMAI RESNET18 PAD-UFES-20 TRAINING, EVALUATION & GRAD-CAM LOG
+Date: 2026-12-02
+====================================================================
+
+[1] ENVIRONMENT & DATASET CONFIGURATION
+- Hardware: Windows 11, Intel x64 (18 logical cores), 15.61 GB RAM, CPU-only
+- PyTorch / TorchVision: torch==2.15.0+cpu, torchvision==0.29.2+cpu
+- Architecture: ResNet18 (build_cnn_model('resnet18', num_classes=6))
+- Grad-CAM Target Convolutional Layer: layer4.1.conv2
+- Dataset: PAD-UFES-20 (backend/dataset/zr7vgbcyr2-1/metadata.csv, 2,298 PNGs, 1,373 patients)
+- Splits (backend/dataset/pad_ufes_20_splits/, 0 patient overlap):
+  * train.csv : 1,605 images (966 patients)
+  * val.csv   :   347 images (204 patients)
+  * test.csv  :   346 images (203 patients - held out until final evaluation)
+- Hyperparameters: epochs=12, batch_size=16, lr=1e-4, AdamW, inverse-frequency weighted CrossEntropyLoss
+- Model Checkpoint: backend/models/weights.pth (44,796,939 bytes, selected at Epoch 11 by best val_macro_f1=0.6073)
+
+--------------------------------------------------------------------
+[2] EPOCH TRAINING & VALIDATION HISTORY (saved: backend/models/training_history.json)
+--------------------------------------------------------------------
+Epoch 01/12 | train_loss=1.3708 train_acc=0.4561 train_f1=0.3968 | val_loss=1.1100 val_acc=0.5648 val_f1=0.5178
+Epoch 02/12 | train_loss=0.8561 train_acc=0.6505 train_f1=0.6188 | val_loss=1.0806 val_acc=0.5908 val_f1=0.5520
+Epoch 03/12 | train_loss=0.6735 train_acc=0.7165 train_f1=0.6934 | val_loss=1.0681 val_acc=0.5850 val_f1=0.5270
+Epoch 04/12 | train_loss=0.5825 train_acc=0.7651 train_f1=0.7393 | val_loss=1.1607 val_acc=0.5937 val_f1=0.5234
+Epoch 05/12 | train_loss=0.5106 train_acc=0.7913 train_f1=0.7739 | val_loss=1.0014 val_acc=0.6282 val_f1=0.5869
+Epoch 06/12 | train_loss=0.4800 train_acc=0.8106 train_f1=0.7918 | val_loss=1.1343 val_acc=0.5793 val_f1=0.5347
+Epoch 07/12 | train_loss=0.4222 train_acc=0.8293 train_f1=0.8138 | val_loss=1.0836 val_acc=0.6167 val_f1=0.5569
+Epoch 08/12 | train_loss=0.3257 train_acc=0.8636 train_f1=0.8504 | val_loss=1.0528 val_acc=0.6311 val_f1=0.5701
+Epoch 09/12 | train_loss=0.3055 train_acc=0.8916 train_f1=0.8725 | val_loss=1.0713 val_acc=0.6282 val_f1=0.5596
+Epoch 10/12 | train_loss=0.2359 train_acc=0.8991 train_f1=0.9108 | val_loss=1.0664 val_acc=0.6427 val_f1=0.6003
+Epoch 11/12 | train_loss=0.2005 train_acc=0.9153 train_f1=0.9142 | val_loss=1.1457 val_acc=0.6542 val_f1=0.6073  [BEST]
+Epoch 12/12 | train_loss=0.1726 train_acc=0.9383 train_f1=0.9409 | val_loss=1.1933 val_acc=0.6484 val_f1=0.5482
+
+--------------------------------------------------------------------
+[3] HELD-OUT PATIENT-DISJOINT TEST EVALUATION (saved: backend/models/test_evaluation.json)
+--------------------------------------------------------------------
+Classification Report (Held-Out Test Split):
+--------------------------------------------------------------------------
+Class                            Support     Prec   Recall       F1
+--------------------------------------------------------------------------
+Actinic Keratosis (ACK)              110   0.7642   0.7364   0.7500
+Basal Cell Carcinoma (BCC)           127   0.6992   0.6772   0.6880
+Melanocytic Nevus (NEV)               37   0.6444   0.7838   0.7073
+Melanoma (MEL)                         8   0.6000   0.3750   0.4615
+Seborrheic Keratosis (SEK)            35   0.7222   0.7429   0.7324
+Squamous Cell Carcinoma (SCC)         29   0.1613   0.1724   0.1667
+--------------------------------------------------------------------------
+Macro Average                        346   0.5985   0.5813   0.5843
+Overall Test Accuracy: 0.6647 | Weighted F1: 0.6653 | Test Loss: 1.2983
+
+Confusion Matrix (Rows = Actual, Cols = Predicted):
+            ACK    BCC    NEV    MEL    SEK    SCC
+ACK          81     17      1      1      2      8
+BCC          15     86      7      1      1     17
+NEV           1      2     29      0      4      1
+MEL           0      3      1      3      1      0
+SEK           2      1      6      0     26      0
+SCC           7     14      1      0      2      5
+
+Grad-CAM test-image verification: available=True, layer=layer4.1.conv2
+
+--------------------------------------------------------------------
+[4] BACKEND SUITE & REAL UPLOADED IMAGE GRAD-CAM VERIFICATION
+--------------------------------------------------------------------
+- backend/test_backend.py: 15 / 15 PASSED (Exit code 0) with trained weights.pth loaded,
+  verifying prediction API, disk PNG artifacts, Grad-CAM generation (available=True), and PDF report output.
+- Real uploaded skin images tested via predict_skin_condition():
+  1) ANL-2026-07651/original.png
+     -> Predicted: Basal Cell Carcinoma (BCC), Confidence: 78% (0.7837), Risk: high
+     -> Grad-CAM: available=True, method=Grad-CAM, target_layer=layer4.1.conv2, target_class_index=1
+     -> Saved samples: documentation/test-results/gradcam_samples/ANL-2026-07651_heatmap.png & _overlay.png
+  2) ANL-2026-68568/original.png
+     -> Predicted: Squamous Cell Carcinoma (SCC), Confidence: 99% (0.9895), Risk: high
+     -> Grad-CAM: available=True, method=Grad-CAM, target_layer=layer4.1.conv2, target_class_index=5
+     -> Saved samples: documentation/test-results/gradcam_samples/ANL-2026-68568_heatmap.png & _overlay.png

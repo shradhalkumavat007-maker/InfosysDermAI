@@ -1,0 +1,15 @@
+@echo off
+setlocal enabledelayedexpansion
+
+title DermAI - Backend API Server (Port 8000)
+color 0B
+
+cd /d "%~dp0"
+
+if exist "venv\Scripts\activate.bat" (
+    call "venv\Scripts\activate.bat"
+)
+
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+pause
+

@@ -1,0 +1,47 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+**/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Patient data and uploaded files
+backend/app/data/
+!backend/app/data/.gitkeep
+
+# Datasets and experiments
+backend/dataset/
+backend/experiments/
+**/dataset/
+**/checkpoints/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Old nested project
+/DermAI-main/
+
+# Experimental model checkpoints (preserved locally)
+backend/models/experiments/*/weights.pth
+
+# Grad-CAM sample images (privacy)
+documentation/test-results/gradcam_samples/
