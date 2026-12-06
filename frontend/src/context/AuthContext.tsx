@@ -32,6 +32,35 @@ export const MockAuthContext = createContext<MockAuthContextValue | undefined>(u
 
 const STORAGE_KEY = 'dermai.clinical.auth.user';
 
+let memoryUserProfile: UserProfile | null = null;
+
+function safeReadStorage(store: Storage | undefined, key: string): string | null {
+  if (!store) return null;
+  try {
+    return store.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeWriteStorage(store: Storage | undefined, key: string, value: string): void {
+  if (!store) return;
+  try {
+    store.setItem(key, value);
+  } catch {
+    // Ignore storage access errors in restricted mobile contexts
+  }
+}
+
+function safeRemoveStorage(store: Storage | undefined, key: string): void {
+  if (!store) return;
+  try {
+    store.removeItem(key);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 function normalizeUserRole(rawRole?: string): UserRole {
   const cleaned = (rawRole || 'patient').trim().toLowerCase();
   if (cleaned === 'doctor' || cleaned === 'clinician') return 'clinician';
@@ -70,19 +99,36 @@ function mapUserProfile(rawUser: Partial<UserProfile> & { id: string; name: stri
 
 function loadSession(): UserProfile | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
     const token = getAuthToken();
-    if (!raw || !token) {
-      localStorage.removeItem(STORAGE_KEY);
-      sessionStorage.removeItem(STORAGE_KEY);
+    if (!token) {
+      memoryUserProfile = null;
+      if (typeof window !== 'undefined') {
+        safeRemoveStorage(window.localStorage, STORAGE_KEY);
+        safeRemoveStorage(window.sessionStorage, STORAGE_KEY);
+      }
+      return null;
+    }
+
+    if (memoryUserProfile && memoryUserProfile.id && memoryUserProfile.role) {
+      return memoryUserProfile;
+    }
+
+    if (typeof window === 'undefined') return null;
+
+    const raw =
+      safeReadStorage(window.localStorage, STORAGE_KEY) ||
+      safeReadStorage(window.sessionStorage, STORAGE_KEY);
+    if (!raw) {
       return null;
     }
     const parsed = JSON.parse(raw);
     if (parsed && parsed.id && parsed.role) {
-      return {
+      const normalized = {
         ...parsed,
         role: normalizeUserRole(parsed.role),
       } as UserProfile;
+      memoryUserProfile = normalized;
+      return normalized;
     }
     return null;
   } catch {
@@ -94,11 +140,21 @@ export function MockAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(() => loadSession());
 
   const persist = useCallback((u: UserProfile | null, rememberMe = true) => {
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
+    memoryUserProfile = u;
+    if (typeof window !== 'undefined') {
+      safeRemoveStorage(window.localStorage, STORAGE_KEY);
+      safeRemoveStorage(window.sessionStorage, STORAGE_KEY);
+    }
     if (u) {
-      const store = rememberMe ? localStorage : sessionStorage;
-      store.setItem(STORAGE_KEY, JSON.stringify(u));
+      const serialized = JSON.stringify(u);
+      if (typeof window !== 'undefined') {
+        if (rememberMe) {
+          safeWriteStorage(window.localStorage, STORAGE_KEY, serialized);
+          safeWriteStorage(window.sessionStorage, STORAGE_KEY, serialized);
+        } else {
+          safeWriteStorage(window.sessionStorage, STORAGE_KEY, serialized);
+        }
+      }
     } else {
       setAuthToken(null);
     }
@@ -117,7 +173,10 @@ export function MockAuthProvider({ children }: { children: ReactNode }) {
       .then((fresh) => {
         if (!cancelled) {
           const mapped = mapUserProfile(fresh);
-          const inLocal = Boolean(localStorage.getItem(STORAGE_KEY));
+          const inLocal =
+            typeof window === 'undefined' ||
+            Boolean(safeReadStorage(window.localStorage, STORAGE_KEY)) ||
+            !safeReadStorage(window.sessionStorage, STORAGE_KEY);
           persist(mapped, inLocal);
         }
       })
@@ -133,15 +192,36 @@ export function MockAuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Synchronize logout across browser tabs
+  // Synchronize auth state across tabs and mobile bfcache / app-switch resume events
   useEffect(() => {
+    const syncSession = () => {
+      const synced = loadSession();
+      setUser(synced);
+    };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY || e.key === AUTH_TOKEN_KEY) {
-        setUser(loadSession());
+      if (e.key === null || e.key === STORAGE_KEY || e.key === AUTH_TOKEN_KEY) {
+        if (e.key === AUTH_TOKEN_KEY && e.newValue === null) {
+          setAuthToken(null);
+        }
+        if (e.newValue === null) {
+          memoryUserProfile = null;
+        }
+        syncSession();
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncSession();
       }
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('pageshow', syncSession);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', syncSession);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, []);
 
   const loginWithCredentials = useCallback(
@@ -150,6 +230,9 @@ export function MockAuthProvider({ children }: { children: ReactNode }) {
       rememberMe = true
     ): Promise<UserProfile> => {
       const res = await loginUser(payload, rememberMe);
+      if (!getAuthToken()) {
+        setAuthToken(res.token ?? null, rememberMe);
+      }
       const profile = mapUserProfile({
         ...res.user,
         age: res.user.age ?? payload.age,

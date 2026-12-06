@@ -17,22 +17,86 @@ import type {
   HeatmapData,
 } from '@/types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1').trim();
+const API_BASE_URL = RAW_API_BASE_URL.replace(/\/+$/, '') || '/api/v1';
 
 export const AUTH_TOKEN_KEY = 'dermai.auth.token';
 
+let memoryAuthToken: string | null = null;
+
+function sanitizeToken(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return null;
+  return trimmed;
+}
+
+function safeStorageGet(store: Storage | undefined, key: string): string | null {
+  if (!store) return null;
+  try {
+    return store.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(store: Storage | undefined, key: string, value: string): boolean {
+  if (!store) return false;
+  try {
+    store.setItem(key, value);
+    return store.getItem(key) === value;
+  } catch {
+    return false;
+  }
+}
+
+function safeStorageRemove(store: Storage | undefined, key: string): void {
+  if (!store) return;
+  try {
+    store.removeItem(key);
+  } catch {
+    // Ignore storage access errors in restricted mobile WebViews or private browsing
+  }
+}
+
 export function getAuthToken(): string | null {
-  return localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY);
+  const fromMemory = sanitizeToken(memoryAuthToken);
+  if (fromMemory) return fromMemory;
+
+  if (typeof window === 'undefined') return null;
+
+  const fromLocal = sanitizeToken(safeStorageGet(window.localStorage, AUTH_TOKEN_KEY));
+  if (fromLocal) {
+    memoryAuthToken = fromLocal;
+    return fromLocal;
+  }
+
+  const fromSession = sanitizeToken(safeStorageGet(window.sessionStorage, AUTH_TOKEN_KEY));
+  if (fromSession) {
+    memoryAuthToken = fromSession;
+    return fromSession;
+  }
+
+  return null;
 }
 
 export function setAuthToken(token: string | null, persist = true): void {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-  sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  if (token) {
+  const cleaned = sanitizeToken(token);
+  memoryAuthToken = cleaned;
+
+  if (typeof window === 'undefined') return;
+
+  safeStorageRemove(window.localStorage, AUTH_TOKEN_KEY);
+  safeStorageRemove(window.sessionStorage, AUTH_TOKEN_KEY);
+
+  if (cleaned) {
     if (persist) {
-      localStorage.setItem(AUTH_TOKEN_KEY, token);
+      // Persist to localStorage and mirror to sessionStorage so mobile tab reloads
+      // or camera app switches never lose the session token even if one store is restricted.
+      safeStorageSet(window.localStorage, AUTH_TOKEN_KEY, cleaned);
+      safeStorageSet(window.sessionStorage, AUTH_TOKEN_KEY, cleaned);
     } else {
-      sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+      safeStorageSet(window.sessionStorage, AUTH_TOKEN_KEY, cleaned);
     }
   }
 }
@@ -183,9 +247,10 @@ export async function loginUser(
     throw new Error(formatApiError(errorData, 'Sign in failed. Please check your Name, Age, Email, and Password.'));
   }
   const data = await response.json();
-  if (data.token) {
-    setAuthToken(data.token, rememberMe);
+  if (!data?.token) {
+    throw new Error('Sign in succeeded, but no session token was returned by the server.');
   }
+  setAuthToken(data.token, rememberMe);
   return data;
 }
 
@@ -321,6 +386,11 @@ export async function predictSkinCondition(
   patientName?: string,
   bodyLocation = 'Skin Lesion'
 ): Promise<DiseasePredictionResponse> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error('Authentication required. Your session token is missing — please sign in again.');
+  }
+
   const formData = new FormData();
   formData.append('file', file);
 
@@ -330,10 +400,12 @@ export async function predictSkinCondition(
   if (bodyLocation) params.append('body_location', bodyLocation);
 
   const url = `${API_BASE_URL}/images/predict?${params.toString()}`;
+  const headers = new Headers(getMultipartAuthHeaders());
+  headers.set('Authorization', `Bearer ${token}`);
 
   const response = await fetch(url, {
     method: 'POST',
-    headers: getMultipartAuthHeaders(),
+    headers,
     body: formData,
   });
 

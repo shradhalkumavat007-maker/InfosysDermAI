@@ -30,6 +30,7 @@ import {
   predictSkinCondition,
   fetchAnalysisById,
   generateAnalysisHeatmap,
+  getAuthToken,
   type DiseasePredictionResponse,
   type HealthCheckResponse,
 } from '@/services/api';
@@ -261,6 +262,10 @@ export function UploadPage() {
 
   const handleAnalyze = async () => {
     if (!file) return;
+    if (!getAuthToken()) {
+      setError('Authentication required. Please sign in again to submit an AI skin analysis.');
+      return;
+    }
     setLoading(true);
     setError(null);
     setHeatmapOverride(null);
